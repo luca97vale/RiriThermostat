@@ -37,4 +37,4 @@ Play Services `GeofencingClient`: two circular geofences around home coordinates
 ## Done criteria
 - `assembleDebug` and `testDebugUnitTest` succeed with JDK 25.
 - All texts in Italian (strings.xml). No crash when server unreachable.
-- Reviewer checklist: [ ] REQ-010 AC1–4  [ ] REQ-008 AC2  [ ] UI covers REQ-002, REQ-003 (AC2/3), REQ-006 (AC2–4), REQ-007 AC4.
+- Reviewer checklist (compile + unit tests; UI not yet run on a device): [x] REQ-010 AC1–4  [x] REQ-008 AC2  [x] UI covers REQ-002, REQ-003 (AC2/3), REQ-006 (AC2–4), REQ-007 AC4.

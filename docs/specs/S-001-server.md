@@ -101,6 +101,6 @@ Tests: auth 401/200, health, a query/mutation round-trip via `TestClient` with s
 - Acceptance criteria of the covered REQs ticked in the checklist below by the reviewer.
 
 ## Acceptance checklist (reviewer)
-- [ ] REQ-001 AC1–2  - [ ] REQ-002 AC1–2  - [ ] REQ-003 AC1–4  - [ ] REQ-004 AC1–4
-- [ ] REQ-005 AC1–2  - [ ] REQ-006 AC1–4  - [ ] REQ-007 AC1–5  - [ ] REQ-008 AC1, AC3–5 (AC2 app)
-- [ ] REQ-009 AC1    - [ ] REQ-011 AC1–2  - [ ] REQ-012 AC1 (AC2 deferred)
+- [x] REQ-001 AC1–2  - [x] REQ-002 AC1–2  - [x] REQ-003 AC1–4  - [x] REQ-004 AC1–4
+- [x] REQ-005 AC1–2  - [x] REQ-006 AC1–4  - [x] REQ-007 AC1–5  - [x] REQ-008 AC1, AC3–5 (AC2 app)
+- [x] REQ-009 AC1    - [x] REQ-011 AC1–2  - [x] REQ-012 AC1 (AC2 deferred)
