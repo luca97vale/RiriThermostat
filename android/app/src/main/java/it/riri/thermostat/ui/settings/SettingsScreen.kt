@@ -145,7 +145,7 @@ private fun ServerSection(state: SettingsUiState, viewModel: SettingsViewModel) 
 }
 
 @Composable
-private fun SwitchRow(label: String, checked: Boolean, enabled: Boolean, supporting: String? = null, onChange: (Boolean) -> Unit) {
+internal fun SwitchRowPublic(label: String, checked: Boolean, enabled: Boolean, supporting: String? = null, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
@@ -174,21 +174,14 @@ private fun PresenceSection(
     serverAwayTemp: Double,
 ) {
     SectionCard(stringResource(R.string.settings_presence_section)) {
-        SwitchRow(
+        SwitchRowPublic(
             label = stringResource(R.string.settings_presence_enable),
             checked = presenceEnabled,
             enabled = !state.updating,
             supporting = stringResource(R.string.settings_presence_enable_hint),
             onChange = vm::setPresenceEnabled,
         )
-        // Geofence: implemented in batch A-3.
-        SwitchRow(
-            label = stringResource(R.string.settings_geofence_enable),
-            checked = false,
-            enabled = false,
-            supporting = stringResource(R.string.settings_coming_soon),
-            onChange = {},
-        )
+        GeofenceControls(state, vm)
         HorizontalDivider()
         Text(stringResource(R.string.settings_members), style = MaterialTheme.typography.labelLarge)
         if (members.isEmpty()) {
@@ -215,7 +208,7 @@ private fun PresenceSection(
 }
 
 @Composable
-private fun MemberRow(member: Member) {
+internal fun MemberRow(member: Member) {
     val stateRes = when (member.state) {
         PresenceState.HOME -> R.string.settings_member_home
         PresenceState.AWAY -> R.string.settings_member_away
@@ -252,7 +245,7 @@ private fun SmartStartSection(
     vm: SettingsViewModel,
 ) {
     SectionCard(stringResource(R.string.settings_smart_section)) {
-        SwitchRow(
+        SwitchRowPublic(
             label = stringResource(R.string.settings_smart_enable),
             checked = enabled,
             enabled = !state.updating,

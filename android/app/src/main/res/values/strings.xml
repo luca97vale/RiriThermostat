@@ -6,7 +6,6 @@
     <string name="nav_schedule">Programma</string>
     <string name="nav_stats">Statistiche</string>
     <string name="nav_settings">Impostazioni</string>
-    <string name="placeholder_coming_soon">Questa schermata arriverà presto.</string>
 
     <string name="action_save">Salva</string>
     <string name="action_cancel">Annulla</string>
@@ -137,7 +136,6 @@
     <string name="settings_presence_enable">Abilita la presenza</string>
     <string name="settings_presence_enable_hint">Quando tutti sono fuori casa, abbassa la temperatura.</string>
     <string name="settings_geofence_enable">Rilevamento posizione (geofence)</string>
-    <string name="settings_coming_soon">Disponibile a breve</string>
     <string name="settings_members">Membri</string>
     <string name="settings_no_members">Nessun membro registrato.</string>
     <string name="settings_member_home">A casa</string>
@@ -163,4 +161,24 @@
     <string name="settings_strategy_manual">Manuale</string>
     <string name="settings_control_poll">Lettura del termostato ogni %1$d secondi</string>
     <string name="settings_control_readonly">Questi valori si configurano sul server.</string>
+
+    <string name="settings_geofence_hint">Avvisa il termostato quando esci e quando rientri.</string>
+    <string name="geofence_msg_permission_denied">Permesso di posizione non concesso: serve \"Consenti sempre\" per il rilevamento con l\'app chiusa. Puoi attivarlo dalle impostazioni dell\'app.</string>
+    <string name="geofence_msg_no_home">Posizione di casa non impostata. Usa il pulsante qui sotto, mentre sei a casa.</string>
+    <string name="geofence_msg_no_member">Inserisci il tuo nome nella sezione Server e salva, poi riprova.</string>
+    <string name="geofence_msg_server_unavailable">Impossibile leggere i raggi dal server. Controlla la connessione e riprova.</string>
+    <string name="geofence_msg_register_failed">Non sono riuscito ad attivare il rilevamento. Controlla che la posizione del telefono sia attiva.</string>
+    <string name="geofence_msg_location_unavailable">Posizione attuale non disponibile. Riprova all\'aperto o con la posizione attiva.</string>
+    <string name="geofence_open_app_settings">Apri impostazioni app</string>
+    <string name="geofence_home">Casa: %1$s, %2$s</string>
+    <string name="geofence_home_source_server">Coordinate dal server</string>
+    <string name="geofence_home_source_local">Impostata su questo telefono</string>
+    <string name="geofence_home_missing">Posizione di casa non impostata.</string>
+    <string name="geofence_radii">Raggio di rientro %1$d m, raggio di uscita %2$d m</string>
+    <string name="geofence_use_current_location">Usa posizione attuale come casa</string>
+    <string name="geofence_own_state">Il tuo ultimo stato segnalato</string>
+    <string name="geofence_own_state_none">Nessuna segnalazione per il tuo nome.</string>
+    <string name="geofence_rationale_title">Posizione in background</string>
+    <string name="geofence_rationale_text">Per sapere quando esci e rientri, anche con l\'app chiusa, Riri ha bisogno di accedere alla posizione sempre. La posizione resta sul telefono: al server arriva solo l\'evento di uscita o rientro. Nella schermata successiva scegli \"Consenti sempre\".</string>
+    <string name="geofence_rationale_continue">Continua</string>
 </resources>

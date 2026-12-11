@@ -94,7 +94,7 @@ fun RiriRoot(container: AppContainer) {
             composable(Destination.Settings.route) {
                 val vm: SettingsViewModel = viewModel(
                     factory = viewModelFactory {
-                        initializer { SettingsViewModel(container.settingsStore, container.repository) }
+                        initializer { SettingsViewModel(container.settingsStore, container.repository, container.geofenceManager) }
                     },
                 )
                 SettingsScreen(vm)

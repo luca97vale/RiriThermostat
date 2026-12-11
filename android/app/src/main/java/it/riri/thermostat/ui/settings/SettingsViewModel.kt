@@ -8,6 +8,10 @@ import it.riri.thermostat.data.ThermostatRepository
 import it.riri.thermostat.domain.PresenceInfo
 import it.riri.thermostat.domain.ServerSettings
 import it.riri.thermostat.domain.SmartStartInfo
+import it.riri.thermostat.geofence.GeofenceParams
+import it.riri.thermostat.geofence.GeofenceScheduler
+import it.riri.thermostat.geofence.HomePoint
+import it.riri.thermostat.geofence.resolveHome
 import it.riri.thermostat.ui.common.Loadable
 import it.riri.thermostat.ui.common.toApiException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,11 +48,16 @@ data class SettingsUiState(
     val maxMinutesDraft: Int? = null,
     val updating: Boolean = false,
     val actionError: ApiException? = null,
+    val geofenceEnabled: Boolean = false,
+    val localHome: HomePoint? = null,
+    val geofenceMessage: GeofenceMessage? = null,
+    val locating: Boolean = false,
 )
 
 class SettingsViewModel(
     private val store: SettingsStore,
     private val repository: ThermostatRepository,
+    private val geofence: GeofenceScheduler,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SettingsUiState())
@@ -63,6 +72,8 @@ class SettingsViewModel(
                     serverUrl = config.serverUrl,
                     apiToken = config.apiToken,
                     memberName = config.memberName,
+                    geofenceEnabled = config.geofenceEnabled,
+                    localHome = localHomeOf(config.localHomeLatitude, config.localHomeLongitude),
                 )
             }
             loadRemote()
@@ -128,6 +139,7 @@ class SettingsViewModel(
                 )
             }
         }
+        if (failure == null) syncRegistration()
     }
 
     fun setPresenceEnabled(enabled: Boolean) = update(presenceEnabled = enabled)
@@ -152,6 +164,82 @@ class SettingsViewModel(
     }
 
     fun consumeActionError() = _state.update { it.copy(actionError = null) }
+
+
+    // ---- geofence ------------------------------------------------------------------------
+
+    fun consumeGeofenceMessage() = _state.update { it.copy(geofenceMessage = null) }
+
+    /** Called when a required location permission was denied: the switch stays off. */
+    fun onGeofencePermissionDenied() = _state.update { it.copy(geofenceMessage = GeofenceMessage.PermissionDenied) }
+
+    private fun geofenceParams(): Result<GeofenceParams> {
+        val s = _state.value
+        val presence = s.presence ?: return Result.failure(GeofenceFailure(GeofenceMessage.ServerUnavailable))
+        val home = s.home ?: return Result.failure(GeofenceFailure(GeofenceMessage.NoHome))
+        return Result.success(GeofenceParams(home, presence.enterRadiusMeters, presence.exitRadiusMeters))
+    }
+
+    private class GeofenceFailure(val reason: GeofenceMessage) : Exception(reason.name)
+
+    /** Call once the foreground and background location permissions are granted. */
+    fun enableGeofence() {
+        viewModelScope.launch {
+            if (store.config.first().memberName.isBlank()) {
+                _state.update { it.copy(geofenceMessage = GeofenceMessage.NoMemberName) }
+                return@launch
+            }
+            val params = geofenceParams().getOrElse { e ->
+                _state.update { it.copy(geofenceMessage = (e as GeofenceFailure).reason) }
+                return@launch
+            }
+            if (geofence.register(params).isSuccess) {
+                store.setGeofenceParams(params.home.latitude, params.home.longitude, params.enterRadiusMeters, params.exitRadiusMeters)
+                store.setGeofenceEnabled(true)
+                _state.update { it.copy(geofenceEnabled = true, geofenceMessage = null) }
+            } else {
+                _state.update { it.copy(geofenceEnabled = false, geofenceMessage = GeofenceMessage.RegisterFailed) }
+            }
+        }
+    }
+
+    fun disableGeofence() {
+        viewModelScope.launch {
+            geofence.unregister()
+            store.setGeofenceEnabled(false)
+            _state.update { it.copy(geofenceEnabled = false, geofenceMessage = null) }
+        }
+    }
+
+    /** Needs the foreground location permission. */
+    fun useCurrentLocationAsHome() {
+        _state.update { it.copy(locating = true) }
+        viewModelScope.launch {
+            geofence.currentLocation().fold(
+                onSuccess = { point ->
+                    store.setLocalHome(point.latitude, point.longitude)
+                    _state.update { it.copy(locating = false, localHome = point, geofenceMessage = null) }
+                    syncRegistration()
+                },
+                onFailure = {
+                    _state.update { it.copy(locating = false, geofenceMessage = GeofenceMessage.LocationUnavailable) }
+                },
+            )
+        }
+    }
+
+    /** Re-registers when the home or the radii changed since the last registration. */
+    private suspend fun syncRegistration() {
+        if (!_state.value.geofenceEnabled) return
+        val params = geofenceParams().getOrNull() ?: return
+        val c = store.config.first()
+        val unchanged = c.geofenceLatitude == params.home.latitude && c.geofenceLongitude == params.home.longitude &&
+            c.geofenceEnterRadius == params.enterRadiusMeters && c.geofenceExitRadius == params.exitRadiusMeters
+        if (unchanged) return
+        if (geofence.register(params).isSuccess) {
+            store.setGeofenceParams(params.home.latitude, params.home.longitude, params.enterRadiusMeters, params.exitRadiusMeters)
+        }
+    }
 
     private fun update(
         smartStartEnabled: Boolean? = null,
@@ -187,3 +275,19 @@ class SettingsViewModel(
             (Math.round(value.toDouble() / LEAD_STEP).toInt() * LEAD_STEP).coerceIn(MIN_LEAD_MINUTES, MAX_LEAD_MINUTES)
     }
 }
+
+enum class GeofenceMessage { PermissionDenied, NoHome, NoMemberName, ServerUnavailable, RegisterFailed, LocationUnavailable }
+
+private fun localHomeOf(lat: Double?, lon: Double?): HomePoint? = if (lat != null && lon != null) HomePoint(lat, lon) else null
+
+private val SettingsUiState.presence: PresenceInfo? get() = (remote as? Loadable.Data)?.value?.presence
+
+/** Server home wins over the locally stored one. */
+val SettingsUiState.home: HomePoint? get() = resolveHome(presence?.homeLatitude, presence?.homeLongitude, localHome)
+
+/** True when the server has no coordinates, so "Usa posizione attuale come casa" is needed. */
+val SettingsUiState.homeIsLocal: Boolean get() = presence != null && presence?.homeLatitude == null
+
+/** The current member's last reported state, matched by name. */
+val SettingsUiState.ownMember: it.riri.thermostat.domain.Member?
+    get() = presence?.members?.firstOrNull { it.name.equals(memberName.trim(), ignoreCase = true) }

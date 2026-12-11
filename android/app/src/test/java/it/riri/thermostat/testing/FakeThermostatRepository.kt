@@ -62,14 +62,38 @@ class FakeThermostatRepository : ThermostatRepository {
     override suspend fun setPower(on: Boolean): Result<DeviceStatus> = TODO()
     override suspend fun setChildLock(on: Boolean): Result<DeviceStatus> = TODO()
     override suspend fun copyDay(profileId: String, fromWeekday: Int, toWeekdays: List<Int>): Result<Profile> = TODO()
-    override suspend fun smartStart(): Result<SmartStartInfo> = TODO()
-    override suspend fun presence(): Result<PresenceInfo> = TODO()
-    override suspend fun reportPresence(member: String, event: PresenceEvent): Result<PresenceInfo> = TODO()
-    override suspend fun settings(): Result<ServerSettings> = TODO()
+    var smartStartResult: Result<SmartStartInfo> = Result.failure(UnsupportedOperationException())
+    var presenceResult: Result<PresenceInfo> = Result.failure(UnsupportedOperationException())
+    var settingsResult: Result<ServerSettings> = Result.failure(UnsupportedOperationException())
+    var updateSettingsFailure: Throwable? = null
+
+    /** Every updateSettings call as (smartStartEnabled, smartStartMaxMinutes, presenceEnabled, awayTemp). */
+    val settingsUpdates = mutableListOf<List<Any?>>()
+    val presenceReports = mutableListOf<Pair<String, PresenceEvent>>()
+
+    override suspend fun smartStart() = smartStartResult
+    override suspend fun presence() = presenceResult
+    override suspend fun settings() = settingsResult
+    override suspend fun reportPresence(member: String, event: PresenceEvent): Result<PresenceInfo> {
+        presenceReports += member to event
+        return presenceResult
+    }
     override suspend fun updateSettings(
         smartStartEnabled: Boolean?,
         smartStartMaxMinutes: Int?,
         presenceEnabled: Boolean?,
         awayTemp: Double?,
-    ): Result<ServerSettings> = TODO()
+    ): Result<ServerSettings> {
+        settingsUpdates += listOf(smartStartEnabled, smartStartMaxMinutes, presenceEnabled, awayTemp)
+        updateSettingsFailure?.let { return Result.failure(it) }
+        val current = settingsResult.getOrThrow()
+        val updated = current.copy(
+            smartStartEnabled = smartStartEnabled ?: current.smartStartEnabled,
+            smartStartMaxMinutes = smartStartMaxMinutes ?: current.smartStartMaxMinutes,
+            presenceEnabled = presenceEnabled ?: current.presenceEnabled,
+            awayTemp = awayTemp ?: current.awayTemp,
+        )
+        settingsResult = Result.success(updated)
+        return settingsResult
+    }
 }
