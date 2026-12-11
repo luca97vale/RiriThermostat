@@ -1,0 +1,65 @@
+fragment StatusFields on DeviceStatus {
+  currentTemp
+  setpoint
+  heating
+  power
+  mode
+  childLock
+  batteryLow
+  readAt
+  online
+}
+
+fragment ControlFields on ControlState {
+  target
+  targetSource
+  nextSlotAt
+  nextSlotTemp
+  suspended
+  strategy
+  override {
+    temp
+    until
+    source
+    createdAt
+  }
+}
+
+fragment ProfileFields on Profile {
+  id
+  name
+  active
+  smartStart
+  days {
+    weekday
+    slots {
+      start
+      temp
+    }
+  }
+}
+
+fragment PresenceFields on PresenceInfo {
+  enabled
+  awayTemp
+  allAway
+  members {
+    name
+    state
+    updatedAt
+    source
+  }
+  homeLatitude
+  homeLongitude
+  exitRadiusMeters
+  enterRadiusMeters
+}
+
+fragment SettingsFields on Settings {
+  pollIntervalSeconds
+  smartStartEnabled
+  smartStartMaxMinutes
+  presenceEnabled
+  awayTemp
+  strategy
+}

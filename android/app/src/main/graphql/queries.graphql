@@ -1,0 +1,72 @@
+query Home {
+  status { ...StatusFields }
+  control { ...ControlFields }
+  todayHeating {
+    date
+    hours
+    intervals { start end }
+  }
+}
+
+query StatusOnly {
+  status { ...StatusFields }
+}
+
+query Profiles {
+  profiles { ...ProfileFields }
+}
+
+query ProfileById($id: ID!) {
+  profile(id: $id) { ...ProfileFields }
+}
+
+query FallbackPreview {
+  fallbackPreview {
+    slotsPerDay
+    dayGrouping
+    writtenAt
+    days {
+      weekday
+      maxErrorDegrees
+      slots { start temp }
+    }
+  }
+}
+
+query HeatingStats($from: Date!, $to: Date!, $groupBy: StatsGroupBy!) {
+  heatingStats(from: $from, to: $to, groupBy: $groupBy) {
+    periodStart
+    hours
+  }
+}
+
+query TemperatureHistory($from: DateTime!, $to: DateTime!) {
+  temperatureHistory(from: $from, to: $to) {
+    at
+    currentTemp
+    setpoint
+    heating
+  }
+}
+
+query SmartStart {
+  smartStart {
+    enabled
+    active
+    observations
+    rateIntercept
+    rateSlope
+    outdoorTemp
+    nextPreheatAt
+    nextPreheatTarget
+    maxLeadMinutes
+  }
+}
+
+query Presence {
+  presence { ...PresenceFields }
+}
+
+query AppSettings {
+  settings { ...SettingsFields }
+}

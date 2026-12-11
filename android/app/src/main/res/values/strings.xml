@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Riri</string>
+
+    <string name="nav_home">Casa</string>
+    <string name="nav_schedule">Programma</string>
+    <string name="nav_stats">Statistiche</string>
+    <string name="nav_settings">Impostazioni</string>
+    <string name="placeholder_coming_soon">Questa schermata arriverà presto.</string>
+
+    <string name="action_save">Salva</string>
+    <string name="action_cancel">Annulla</string>
+    <string name="action_retry">Riprova</string>
+    <string name="action_ok">OK</string>
+
+    <string name="error_not_configured">Server non configurato. Inserisci l\'indirizzo nelle Impostazioni.</string>
+    <string name="error_unreachable">Server non raggiungibile. Controlla la rete e l\'indirizzo.</string>
+    <string name="error_unauthorized">Accesso negato. Controlla il token nelle Impostazioni.</string>
+    <string name="error_server">Errore del server: %1$s</string>
+    <string name="error_unknown">Errore imprevisto.</string>
+
+    <string name="home_offline_banner">Il termostato non è raggiungibile. I dati mostrati potrebbero non essere aggiornati.</string>
+    <string name="home_battery_low">Batteria del termostato in esaurimento.</string>
+    <string name="home_current_temp">Temperatura attuale</string>
+    <string name="home_heating_on">Sta scaldando</string>
+    <string name="home_heating_off">Non sta scaldando</string>
+    <string name="home_setpoint">Temperatura impostata</string>
+    <string name="home_setpoint_decrease">Diminuisci di 0,5 gradi</string>
+    <string name="home_setpoint_increase">Aumenta di 0,5 gradi</string>
+    <string name="home_setpoint_apply">Imposta</string>
+    <string name="home_source_schedule">Programma</string>
+    <string name="home_source_override">Modifica temporanea</string>
+    <string name="home_source_override_until">Modifica temporanea fino alle %1$s</string>
+    <string name="home_source_smart_start">Avvio intelligente</string>
+    <string name="home_source_away">Assenza</string>
+    <string name="home_source_suspended">Controllo sospeso</string>
+    <string name="home_resume">Riprendi</string>
+    <string name="home_clear_override">Annulla modifica</string>
+    <string name="home_next_slot">Alle %1$s → %2$s</string>
+    <string name="home_today">Oggi</string>
+    <string name="home_today_hours">Riscaldamento: %1$s</string>
+    <string name="home_power">Accensione</string>
+    <string name="home_child_lock">Blocco tasti</string>
+    <string name="home_open_settings">Impostazioni</string>
+
+    <string name="sheet_title">Imposta %1$s</string>
+    <string name="sheet_until_next_slot">Fino alla prossima fascia</string>
+    <string name="sheet_one_hour">Per 1 ora</string>
+    <string name="sheet_two_hours">Per 2 ore</string>
+    <string name="sheet_until_time">Fino alle…</string>
+
+    <string name="settings_server_section">Server</string>
+    <string name="settings_server_url">Indirizzo del server</string>
+    <string name="settings_server_url_hint">Esempio: http://192.168.1.10:8000</string>
+    <string name="settings_token">Token di accesso</string>
+    <string name="settings_member_name">Il tuo nome</string>
+    <string name="settings_test_connection">Prova connessione</string>
+    <string name="settings_saved">Impostazioni salvate.</string>
+    <string name="settings_connection_ok">Connessione riuscita.</string>
+</resources>

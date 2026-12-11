@@ -1,0 +1,47 @@
+mutation SetSetpoint($temp: Float!, $untilNextSlot: Boolean, $minutes: Int, $until: DateTime) {
+  setSetpoint(temp: $temp, untilNextSlot: $untilNextSlot, minutes: $minutes, until: $until) {
+    ...ControlFields
+  }
+}
+
+mutation ClearOverride {
+  clearOverride { ...ControlFields }
+}
+
+mutation ResumeControl {
+  resumeControl { ...ControlFields }
+}
+
+mutation SetPower($on: Boolean!) {
+  setPower(on: $on) { ...StatusFields }
+}
+
+mutation SetChildLock($on: Boolean!) {
+  setChildLock(on: $on) { ...StatusFields }
+}
+
+mutation SaveProfile($input: ProfileInput!) {
+  saveProfile(input: $input) { ...ProfileFields }
+}
+
+mutation DeleteProfile($id: ID!) {
+  deleteProfile(id: $id)
+}
+
+mutation ActivateProfile($id: ID!) {
+  activateProfile(id: $id) { ...ProfileFields }
+}
+
+mutation CopyDay($profileId: ID!, $fromWeekday: Int!, $toWeekdays: [Int!]!) {
+  copyDay(profileId: $profileId, fromWeekday: $fromWeekday, toWeekdays: $toWeekdays) {
+    ...ProfileFields
+  }
+}
+
+mutation ReportPresence($member: String!, $event: PresenceEvent!) {
+  reportPresence(member: $member, event: $event) { ...PresenceFields }
+}
+
+mutation UpdateSettings($input: SettingsInput!) {
+  updateSettings(input: $input) { ...SettingsFields }
+}
