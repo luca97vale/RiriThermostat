@@ -1,0 +1,40 @@
+[project]
+name = "riri"
+version = "0.1.0"
+description = "RiriThermostat server: Tuya thermostat controller with GraphQL API"
+readme = "README.md"
+authors = [
+    { name = "luca97vale", email = "luca97vale@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.167.0",
+    "httpx>=0.29.0",
+    "pydantic-settings>=2.16.4",
+    "strawberry-graphql[fastapi]>=0.345.3",
+    "tinytuya>=1.21.2",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
