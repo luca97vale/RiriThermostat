@@ -324,3 +324,15 @@ def test_update_settings(gql: Gql) -> None:
 
 def test_unknown_field_is_graphql_error_not_500(gql: Gql) -> None:
     assert gql.raw("{ nope }").get("errors")
+
+
+def test_set_setpoint_while_suspended_resumes_control(gql: Gql, service: RiriService) -> None:
+    service.device.set_power(False)  # external OFF
+    service.clock.advance(timedelta(seconds=120))
+    service.poll_once()
+    assert gql("{ control { suspended } }")["control"]["suspended"] is True
+    c = gql(SET, {"t": 22.5})["setSetpoint"]
+    assert c["suspended"] is False and c["target"] == 22.5
+    assert c["targetSource"] == "override"
+    status = service.device.read_status()
+    assert status.power is True and status.setpoint == 22.5

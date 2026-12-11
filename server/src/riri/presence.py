@@ -6,6 +6,7 @@ import asyncio
 import logging
 import sys
 from collections.abc import Awaitable, Callable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import datetime
 from enum import StrEnum
@@ -84,6 +85,7 @@ class PresenceManager:
         self._ping = ping
         self._sleep = sleep
         self._misses: dict[str, int] = {}
+        self.apply_lock: AbstractContextManager[object] | None = None
 
     @property
     def members(self) -> list[str]:
@@ -134,11 +136,24 @@ class PresenceManager:
 
     # --- Wi-Fi ping ----------------------------------------------------------
     async def ping_once(self) -> None:
-        changed = False
+        results: dict[str, bool] = {}
         for member, host in self._runtime.settings.ping_targets.items():
-            if member not in self.members:
-                continue
-            if await self._ping(host):
+            if member in self.members:
+                results[member] = await self._ping(host)  # I/O, no lock held
+        if self.apply_lock is None:
+            self.apply_ping_results(results)
+        else:
+            await asyncio.to_thread(self._apply_locked, results)
+
+    def _apply_locked(self, results: dict[str, bool]) -> None:
+        with self.apply_lock:  # type: ignore[union-attr]
+            self.apply_ping_results(results)
+
+    def apply_ping_results(self, results: dict[str, bool]) -> None:
+        """Update member states from ping results and evaluate (mutates storage/engine)."""
+        changed = False
+        for member, alive in results.items():
+            if alive:
                 self._misses[member] = 0
                 if self.state(member) is not PresenceState.HOME:
                     changed |= self._set(member, PresenceState.HOME, "wifi")

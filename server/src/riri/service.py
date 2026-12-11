@@ -66,6 +66,7 @@ class RiriService:
                                      self.smart_start)
         self.presence = PresenceManager(self.storage, self.engine, self.runtime, self.clock)
         self._lock = threading.RLock()
+        self.presence.apply_lock = self._lock
         self._status: DeviceStatus | None = None
         self._last_ok: datetime | None = None
         self._tasks: list[asyncio.Task[None]] = []
@@ -211,6 +212,11 @@ class RiriService:
             self.engine.set_override(
                 temp, until_next_slot=bool(until_next_slot), minutes=minutes,
                 until=None if until is None else self.aware(until), source=OverrideSource.APP)
+            if self.engine.suspended:  # the user wants control back
+                if self._status is not None and not self._status.power:
+                    self._device_call(self.device.set_power, True)
+                self.engine.resume_control()
+                self._refresh()
             self.engine.tick(self._status)
             return self.engine.control_state()
 

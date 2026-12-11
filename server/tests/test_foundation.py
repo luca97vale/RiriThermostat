@@ -124,3 +124,12 @@ def test_events_override_presence_kv(db: Storage, clock: FakeClock) -> None:
 def test_naive_datetime_rejected(db: Storage) -> None:
     with pytest.raises(ValueError):
         db.add_event(datetime(2026, 1, 1), "x")
+
+
+def test_tuya_dp_map_parsed_from_env_json(monkeypatch) -> None:
+    monkeypatch.setenv("TUYA_DP_MAP", '{"setpoint": 16, "temp_scale": 1, '
+                       '"mode_values": {"manual": "hand", "program": "auto"}}')
+    s = Settings(_env_file=None, api_token="t")
+    assert s.tuya_dp_map.setpoint == 16 and s.tuya_dp_map.temp_scale == 1
+    assert s.tuya_dp_map.mode_values == {"manual": "hand", "program": "auto"}
+    assert s.tuya_dp_map.power == 1  # untouched default
