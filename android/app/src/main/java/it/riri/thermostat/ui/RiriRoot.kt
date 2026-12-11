@@ -29,9 +29,11 @@ import it.riri.thermostat.R
 import it.riri.thermostat.ui.home.HomeScreen
 import it.riri.thermostat.ui.home.HomeViewModel
 import it.riri.thermostat.ui.schedule.ScheduleScreen
+import it.riri.thermostat.ui.schedule.ScheduleViewModel
 import it.riri.thermostat.ui.settings.SettingsScreen
 import it.riri.thermostat.ui.settings.SettingsViewModel
 import it.riri.thermostat.ui.stats.StatsScreen
+import it.riri.thermostat.ui.stats.StatsViewModel
 
 private enum class Destination(val route: String, val labelRes: Int, val icon: ImageVector) {
     Home("home", R.string.nav_home, Icons.Filled.Home),
@@ -77,8 +79,18 @@ fun RiriRoot(container: AppContainer) {
                 )
                 HomeScreen(vm, onOpenSettings = { navController.navigate(Destination.Settings.route) })
             }
-            composable(Destination.Schedule.route) { ScheduleScreen() }
-            composable(Destination.Stats.route) { StatsScreen() }
+            composable(Destination.Schedule.route) {
+                val vm: ScheduleViewModel = viewModel(
+                    factory = viewModelFactory { initializer { ScheduleViewModel(container.repository) } },
+                )
+                ScheduleScreen(vm)
+            }
+            composable(Destination.Stats.route) {
+                val vm: StatsViewModel = viewModel(
+                    factory = viewModelFactory { initializer { StatsViewModel(container.repository) } },
+                )
+                StatsScreen(vm)
+            }
             composable(Destination.Settings.route) {
                 val vm: SettingsViewModel = viewModel(
                     factory = viewModelFactory {

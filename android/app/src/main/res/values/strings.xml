@@ -12,6 +12,7 @@
     <string name="action_cancel">Annulla</string>
     <string name="action_retry">Riprova</string>
     <string name="action_ok">OK</string>
+    <string name="action_back">Indietro</string>
 
     <string name="error_not_configured">Server non configurato. Inserisci l\'indirizzo nelle Impostazioni.</string>
     <string name="error_unreachable">Server non raggiungibile. Controlla la rete e l\'indirizzo.</string>
@@ -57,4 +58,109 @@
     <string name="settings_test_connection">Prova connessione</string>
     <string name="settings_saved">Impostazioni salvate.</string>
     <string name="settings_connection_ok">Connessione riuscita.</string>
+
+    <string-array name="weekdays_short">
+        <item>Lun</item>
+        <item>Mar</item>
+        <item>Mer</item>
+        <item>Gio</item>
+        <item>Ven</item>
+        <item>Sab</item>
+        <item>Dom</item>
+    </string-array>
+    <string-array name="weekdays_long">
+        <item>Lunedì</item>
+        <item>Martedì</item>
+        <item>Mercoledì</item>
+        <item>Giovedì</item>
+        <item>Venerdì</item>
+        <item>Sabato</item>
+        <item>Domenica</item>
+    </string-array>
+
+    <!-- Programma -->
+    <string name="schedule_new_profile">Nuovo</string>
+    <string name="schedule_new_profile_title">Nuovo profilo</string>
+    <string name="schedule_edit_profile_title">Modifica profilo</string>
+    <string name="schedule_active">Attivo</string>
+    <string name="schedule_more_actions">Altre azioni</string>
+    <string name="schedule_edit">Modifica</string>
+    <string name="schedule_activate">Attiva</string>
+    <string name="schedule_rename">Rinomina</string>
+    <string name="schedule_duplicate">Duplica</string>
+    <string name="schedule_delete">Elimina</string>
+    <string name="schedule_delete_title">Eliminare il profilo?</string>
+    <string name="schedule_delete_message">Il profilo \"%1$s\" verrà eliminato definitivamente.</string>
+    <string name="schedule_profile_name">Nome del profilo</string>
+    <string name="schedule_smart_start">Avvio intelligente</string>
+    <string name="schedule_smart_start_hint">Accende il riscaldamento in anticipo per raggiungere la temperatura all\'orario della fascia.</string>
+    <string name="schedule_week">Settimana</string>
+    <string name="schedule_tap_day">Tocca un giorno per modificarne le fasce.</string>
+    <string name="schedule_legend">Colore: blu = fresco, arancione = caldo.</string>
+    <string name="schedule_saving">Salvataggio…</string>
+    <string name="schedule_unsaved_title">Modifiche non salvate</string>
+    <string name="schedule_unsaved_message">Uscendo perderai le modifiche fatte a questo profilo.</string>
+    <string name="schedule_discard">Scarta</string>
+    <string name="schedule_keep_editing">Continua a modificare</string>
+    <string name="schedule_add_slot">Aggiungi fascia</string>
+    <string name="schedule_delete_slot">Elimina fascia</string>
+    <string name="schedule_copy_to">Copia su…</string>
+    <string name="schedule_copy_title">Copia %1$s su</string>
+    <string name="schedule_copy_confirm">Copia</string>
+    <string name="schedule_day_hint">Ogni fascia dura fino all\'inizio della successiva. Minimo una fascia al giorno.</string>
+    <string name="schedule_time_hint">L\'orario viene arrotondato a passi di 5 minuti.</string>
+    <string name="schedule_fallback_title">Programma di riserva</string>
+    <string name="schedule_fallback_info">Il programma attivo viene semplificato e scritto nella memoria del termostato: se il Raspberry Pi non è raggiungibile, il termostato continua a seguire questo programma ridotto. L\'errore massimo indica quanto si discosta dal programma completo.</string>
+    <string name="schedule_fallback_summary">Fasce per giorno: %1$d · Raggruppamento giorni: %2$s</string>
+    <string name="schedule_fallback_written">Ultima scrittura sul termostato: %1$s</string>
+    <string name="schedule_fallback_error">errore max %1$s</string>
+
+    <!-- Statistiche -->
+    <string name="stats_heating_hours">Ore di riscaldamento</string>
+    <string name="stats_day">Giorno</string>
+    <string name="stats_week">Settimana</string>
+    <string name="stats_month">Mese</string>
+    <string name="stats_total">Totale</string>
+    <string name="stats_average_day">Media al giorno</string>
+    <string name="stats_average_week">Media a settimana</string>
+    <string name="stats_average_month">Media al mese</string>
+    <string name="stats_temperature">Temperatura</string>
+    <string name="stats_last_24h">Ultime 24 ore</string>
+    <string name="stats_last_7d">7 giorni</string>
+    <string name="stats_no_temperature_data">Nessun dato di temperatura nel periodo.</string>
+    <string name="stats_legend_room">Ambiente</string>
+    <string name="stats_legend_setpoint">Impostata</string>
+    <string name="stats_legend_heating">Riscaldamento</string>
+
+    <!-- Impostazioni: presenza, avvio intelligente, controllo -->
+    <string name="settings_presence_section">Presenza</string>
+    <string name="settings_presence_enable">Abilita la presenza</string>
+    <string name="settings_presence_enable_hint">Quando tutti sono fuori casa, abbassa la temperatura.</string>
+    <string name="settings_geofence_enable">Rilevamento posizione (geofence)</string>
+    <string name="settings_coming_soon">Disponibile a breve</string>
+    <string name="settings_members">Membri</string>
+    <string name="settings_no_members">Nessun membro registrato.</string>
+    <string name="settings_member_home">A casa</string>
+    <string name="settings_member_away">Fuori casa</string>
+    <string name="settings_member_unknown">Sconosciuto</string>
+    <string name="settings_member_updated">Aggiornato il %1$s</string>
+    <string name="settings_away_temp">Temperatura in assenza</string>
+    <string name="settings_smart_section">Avvio intelligente</string>
+    <string name="settings_smart_enable">Abilita l\'avvio intelligente</string>
+    <string name="settings_smart_enable_hint">Impara quanto ci mette la casa a scaldarsi e anticipa l\'accensione.</string>
+    <string name="settings_smart_max_minutes">Anticipo massimo: %1$s</string>
+    <string name="settings_smart_learned">Dati appresi</string>
+    <string name="settings_smart_observations">Osservazioni: %1$d</string>
+    <string name="settings_smart_insufficient">Con meno di %1$d osservazioni l\'avvio intelligente non è attivo.</string>
+    <string name="settings_smart_rate">Velocità di riscaldamento base: %1$s °C/h</string>
+    <string name="settings_smart_slope">Variazione per grado di differenza interno-esterno: %1$s °C/h</string>
+    <string name="settings_smart_outdoor">Temperatura esterna: %1$s</string>
+    <string name="settings_smart_next">Prossimo preriscaldamento: alle %1$s → %2$s</string>
+    <string name="settings_smart_next_none">Nessun preriscaldamento previsto.</string>
+    <string name="settings_control_section">Controllo</string>
+    <string name="settings_control_strategy">Strategia: %1$s</string>
+    <string name="settings_strategy_program_hold">Programma con modifiche temporanee</string>
+    <string name="settings_strategy_manual">Manuale</string>
+    <string name="settings_control_poll">Lettura del termostato ogni %1$d secondi</string>
+    <string name="settings_control_readonly">Questi valori si configurano sul server.</string>
 </resources>
