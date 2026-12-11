@@ -348,8 +348,11 @@ class ScheduleEngine:
         self._storage.clear_override()
 
     def resume_control(self) -> None:
-        """Clear suspension, re-apply the strategy and force a new command."""
+        """Clear suspension (and an EXTERNAL override), re-apply the strategy, force a command."""
         was = self._suspended
+        ov = self._storage.get_override()
+        if ov is not None and ov.source is OverrideSource.EXTERNAL:
+            self._storage.clear_override()
         self._set_suspended(False)
         self._forget_command()
         self._applied_at = None

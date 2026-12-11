@@ -321,3 +321,18 @@ def test_control_state_next_slot(rig: Rig) -> None:
     assert st.next_slot_temp == 18.0
     assert st.strategy is ControlStrategy.PROGRAM_HOLD and not st.suspended
     assert st.override is None
+
+
+def test_resume_control_clears_external_override_only(rig: Rig) -> None:
+    rig.poll()
+    rig.advance(minutes=3)
+    rig.sim.set_setpoint(23.0)
+    rig.poll()
+    ov = rig.storage.get_override()
+    assert ov is not None and ov.source is OverrideSource.EXTERNAL
+    rig.engine.resume_control()
+    assert rig.storage.get_override() is None
+    rig.engine.set_override(22.0, minutes=60)
+    rig.engine.resume_control()
+    kept = rig.storage.get_override()
+    assert kept is not None and kept.source is OverrideSource.APP
