@@ -1,0 +1,218 @@
+type ControlState {
+  target: Float
+  targetSource: String!
+  nextSlotAt: DateTime
+  nextSlotTemp: Float
+  suspended: Boolean!
+  strategy: ControlStrategy!
+  override: Override
+}
+
+enum ControlStrategy {
+  PROGRAM_HOLD
+  MANUAL
+}
+
+"""Date (isoformat)"""
+scalar Date
+
+"""Date with time (isoformat)"""
+scalar DateTime
+
+type DaySchedule {
+  weekday: Int!
+  slots: [Slot!]!
+}
+
+input DayScheduleInput {
+  weekday: Int!
+  slots: [SlotInput!]!
+}
+
+enum DeviceMode {
+  MANUAL
+  PROGRAM
+  OFF
+}
+
+type DeviceStatus {
+  currentTemp: Float
+  setpoint: Float
+  heating: Boolean!
+  power: Boolean!
+  mode: DeviceMode!
+  childLock: Boolean!
+  batteryLow: Boolean!
+  readAt: DateTime
+  online: Boolean!
+}
+
+type FallbackDay {
+  weekday: Int!
+  slots: [Slot!]!
+  maxErrorDegrees: Float!
+}
+
+type FallbackPreview {
+  slotsPerDay: Int!
+  dayGrouping: String!
+  days: [FallbackDay!]!
+  writtenAt: DateTime
+}
+
+type HeatingBucket {
+  periodStart: Date!
+  hours: Float!
+}
+
+type HeatingInterval {
+  start: DateTime!
+  end: DateTime
+}
+
+type Member {
+  name: String!
+  state: PresenceState!
+  updatedAt: DateTime
+  source: String
+}
+
+type Mutation {
+  setSetpoint(temp: Float!, untilNextSlot: Boolean, minutes: Int, until: DateTime): ControlState!
+  clearOverride: ControlState!
+  setPower(on: Boolean!): DeviceStatus!
+  setChildLock(on: Boolean!): DeviceStatus!
+  resumeControl: ControlState!
+  saveProfile(input: ProfileInput!): Profile!
+  deleteProfile(id: ID!): Boolean!
+  activateProfile(id: ID!): Profile!
+  copyDay(profileId: ID!, fromWeekday: Int!, toWeekdays: [Int!]!): Profile!
+  reportPresence(member: String!, event: PresenceEvent!): PresenceInfo!
+  updateSettings(input: SettingsInput!): Settings!
+}
+
+type Override {
+  temp: Float!
+  until: DateTime
+  source: OverrideSource!
+  createdAt: DateTime!
+}
+
+enum OverrideSource {
+  APP
+  EXTERNAL
+  PRESENCE
+  SMART_START
+}
+
+enum PresenceEvent {
+  ENTER
+  EXIT
+  APPROACH
+}
+
+type PresenceInfo {
+  enabled: Boolean!
+  awayTemp: Float!
+  allAway: Boolean!
+  members: [Member!]!
+  homeLatitude: Float
+  homeLongitude: Float
+  exitRadiusMeters: Int!
+  enterRadiusMeters: Int!
+}
+
+enum PresenceState {
+  HOME
+  AWAY
+  UNKNOWN
+}
+
+type Profile {
+  id: ID!
+  name: String!
+  active: Boolean!
+  smartStart: Boolean!
+  days: [DaySchedule!]!
+}
+
+input ProfileInput {
+  name: String!
+  smartStart: Boolean!
+  days: [DayScheduleInput!]!
+  id: ID
+}
+
+type Query {
+  status: DeviceStatus!
+  control: ControlState!
+  profiles: [Profile!]!
+  profile(id: ID!): Profile
+  fallbackPreview: FallbackPreview!
+  todayHeating: TodayHeating!
+  heatingStats(from: Date!, to: Date!, groupBy: StatsGroupBy!): [HeatingBucket!]!
+  temperatureHistory(from: DateTime!, to: DateTime!): [TempPoint!]!
+  smartStart: SmartStartInfo!
+  presence: PresenceInfo!
+  settings: Settings!
+}
+
+type Settings {
+  pollIntervalSeconds: Int!
+  smartStartEnabled: Boolean!
+  smartStartMaxMinutes: Int!
+  presenceEnabled: Boolean!
+  awayTemp: Float!
+  strategy: ControlStrategy!
+}
+
+input SettingsInput {
+  smartStartEnabled: Boolean
+  smartStartMaxMinutes: Int
+  presenceEnabled: Boolean
+  awayTemp: Float
+}
+
+type Slot {
+  start: Time!
+  temp: Float!
+}
+
+input SlotInput {
+  start: Time!
+  temp: Float!
+}
+
+type SmartStartInfo {
+  enabled: Boolean!
+  active: Boolean!
+  observations: Int!
+  rateIntercept: Float
+  rateSlope: Float
+  outdoorTemp: Float
+  nextPreheatAt: DateTime
+  nextPreheatTarget: Float
+  maxLeadMinutes: Int!
+}
+
+enum StatsGroupBy {
+  DAY
+  WEEK
+  MONTH
+}
+
+type TempPoint {
+  at: DateTime!
+  currentTemp: Float
+  setpoint: Float
+  heating: Boolean!
+}
+
+"""Time (isoformat)"""
+scalar Time
+
+type TodayHeating {
+  date: Date!
+  hours: Float!
+  intervals: [HeatingInterval!]!
+}
