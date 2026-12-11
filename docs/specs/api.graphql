@@ -1,0 +1,180 @@
+# RiriThermostat GraphQL API contract (source of truth).
+# Server (Strawberry) must expose exactly these types/fields; the Android app compiles against this file.
+# Field names are camelCase. Scalars are Strawberry built-ins: DateTime = ISO-8601 with offset,
+# Date = YYYY-MM-DD, Time = ISO time "HH:MM:SS" (clients may send "HH:MM"; slot minutes are multiples of 5).
+
+scalar DateTime
+scalar Date
+scalar Time
+
+enum DeviceMode { MANUAL PROGRAM OFF }
+enum OverrideSource { APP EXTERNAL PRESENCE SMART_START }
+enum StatsGroupBy { DAY WEEK MONTH }
+enum PresenceState { HOME AWAY UNKNOWN }
+enum PresenceEvent { ENTER EXIT APPROACH }
+enum ControlStrategy { PROGRAM_HOLD MANUAL }
+
+type DeviceStatus {
+  currentTemp: Float
+  setpoint: Float
+  heating: Boolean!
+  power: Boolean!
+  mode: DeviceMode!
+  childLock: Boolean!
+  batteryLow: Boolean!
+  readAt: DateTime
+  online: Boolean!
+}
+
+type Override {
+  temp: Float!
+  until: DateTime        # null = until presence changes (PRESENCE source)
+  source: OverrideSource!
+  createdAt: DateTime!
+}
+
+type Slot { start: Time!  temp: Float! }
+
+type DaySchedule {
+  weekday: Int!          # 0 = Monday ... 6 = Sunday
+  slots: [Slot!]!
+}
+
+type Profile {
+  id: ID!
+  name: String!
+  active: Boolean!
+  smartStart: Boolean!
+  days: [DaySchedule!]!  # always 7 entries, ordered 0..6
+}
+
+type FallbackDay {
+  weekday: Int!
+  slots: [Slot!]!
+  maxErrorDegrees: Float!   # max |native - full| over the day
+}
+
+type FallbackPreview {
+  slotsPerDay: Int!
+  dayGrouping: String!      # "7", "5+2", "5+1+1"
+  days: [FallbackDay!]!
+  writtenAt: DateTime       # last time it was written to the device
+}
+
+type ControlState {
+  target: Float             # temperature the server wants now
+  targetSource: String!     # "schedule" | "override" | "smart_start" | "suspended"
+  nextSlotAt: DateTime
+  nextSlotTemp: Float
+  suspended: Boolean!       # true after an external OFF/PROGRAM change
+  strategy: ControlStrategy!
+  override: Override
+}
+
+type HeatingInterval { start: DateTime!  end: DateTime   # null = still heating
+}
+
+type HeatingBucket {
+  periodStart: Date!        # day, Monday of ISO week, or first of month
+  hours: Float!
+}
+
+type TodayHeating {
+  date: Date!
+  hours: Float!
+  intervals: [HeatingInterval!]!
+}
+
+type TempPoint {
+  at: DateTime!
+  currentTemp: Float
+  setpoint: Float
+  heating: Boolean!
+}
+
+type SmartStartInfo {
+  enabled: Boolean!         # global setting
+  active: Boolean!          # enough observations
+  observations: Int!
+  rateIntercept: Float      # °C/h at delta 0
+  rateSlope: Float          # °C/h per °C of (indoor - outdoor)
+  outdoorTemp: Float
+  nextPreheatAt: DateTime
+  nextPreheatTarget: Float
+  maxLeadMinutes: Int!
+}
+
+type Member {
+  name: String!
+  state: PresenceState!
+  updatedAt: DateTime
+  source: String            # "geofence" | "wifi" | null
+}
+
+type PresenceInfo {
+  enabled: Boolean!
+  awayTemp: Float!
+  allAway: Boolean!
+  members: [Member!]!
+  homeLatitude: Float
+  homeLongitude: Float
+  exitRadiusMeters: Int!
+  enterRadiusMeters: Int!
+}
+
+type Settings {
+  pollIntervalSeconds: Int!
+  smartStartEnabled: Boolean!
+  smartStartMaxMinutes: Int!
+  presenceEnabled: Boolean!
+  awayTemp: Float!
+  strategy: ControlStrategy!
+}
+
+type Query {
+  status: DeviceStatus!
+  control: ControlState!
+  profiles: [Profile!]!
+  profile(id: ID!): Profile
+  fallbackPreview: FallbackPreview!
+  todayHeating: TodayHeating!
+  heatingStats(from: Date!, to: Date!, groupBy: StatsGroupBy!): [HeatingBucket!]!
+  temperatureHistory(from: DateTime!, to: DateTime!): [TempPoint!]!
+  smartStart: SmartStartInfo!
+  presence: PresenceInfo!
+  settings: Settings!
+}
+
+input SlotInput { start: Time!  temp: Float! }
+input DayScheduleInput { weekday: Int!  slots: [SlotInput!]! }
+
+input ProfileInput {
+  id: ID                    # null = create
+  name: String!
+  smartStart: Boolean!
+  days: [DayScheduleInput!]!  # must contain all 7 weekdays, each with >= 1 slot
+}
+
+input SettingsInput {
+  smartStartEnabled: Boolean
+  smartStartMaxMinutes: Int
+  presenceEnabled: Boolean
+  awayTemp: Float
+}
+
+type Mutation {
+  # setpoint override: exactly one of untilNextSlot / minutes / until
+  setSetpoint(temp: Float!, untilNextSlot: Boolean, minutes: Int, until: DateTime): ControlState!
+  clearOverride: ControlState!
+  setPower(on: Boolean!): DeviceStatus!
+  setChildLock(on: Boolean!): DeviceStatus!
+  resumeControl: ControlState!
+
+  saveProfile(input: ProfileInput!): Profile!
+  deleteProfile(id: ID!): Boolean!       # cannot delete the active profile
+  activateProfile(id: ID!): Profile!
+  copyDay(profileId: ID!, fromWeekday: Int!, toWeekdays: [Int!]!): Profile!
+
+  reportPresence(member: String!, event: PresenceEvent!): PresenceInfo!
+  updateSettings(input: SettingsInput!): Settings!
+}
