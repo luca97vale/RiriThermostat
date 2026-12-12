@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Server: empty optional values in `.env` (e.g. `LATITUDE=`, `TUYA_IP=`, `TUYA_DP_MAP=`) are treated as unset,
+  so `.env.example` can be copied verbatim.
+
+### Changed
+- Android app renamed to "RiriThermostat".
+
 ## [0.1.0] - 2026-12-12
 First complete version, developed against the simulated W506 (real-device integration pending).
 
