@@ -1,4 +1,4 @@
-# S-002 Android app "Riri"
+# S-002 Android app "RiriThermostat"
 
 SDLC: Design + Plan. Covers REQ-010, REQ-008 AC2, REQ-002/003/006/007 (UI side).
 Read first: [../requirements.md](../requirements.md), [../architecture.md](../architecture.md), ADR-0006, contract [api.graphql](api.graphql).

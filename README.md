@@ -4,7 +4,7 @@ Controller locale per il termostato **BEOK BOT-W506-WIFI** (Tuya): programmazion
 storico delle ore di riscaldamento, avvio intelligente e geolocalizzazione. L'app SmartLife continua a funzionare.
 
 - `server/` – servizio Python per Raspberry Pi (simulatore incluso). Vedi [server/README.md](server/README.md).
-- `android/` – app Android nativa "Riri". Vedi [android/README.md](android/README.md).
+- `android/` – app Android nativa "RiriThermostat". Vedi [android/README.md](android/README.md).
 - `docs/` – requisiti, architettura, ADR, specifiche ([docs/plan.md](docs/plan.md)).
 
 ## Avvio rapido (PC, con il termostato simulato)

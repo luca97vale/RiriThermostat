@@ -1,4 +1,4 @@
-# Riri Android app
+# RiriThermostat Android app
 
 Kotlin + Jetpack Compose, package `it.riri.thermostat`, minSdk 33, compileSdk 37, targetSdk 36.
 

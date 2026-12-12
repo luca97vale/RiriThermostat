@@ -133,3 +133,70 @@ def test_tuya_dp_map_parsed_from_env_json(monkeypatch) -> None:
     assert s.tuya_dp_map.setpoint == 16 and s.tuya_dp_map.temp_scale == 1
     assert s.tuya_dp_map.mode_values == {"manual": "hand", "program": "auto"}
     assert s.tuya_dp_map.power == 1  # untouched default
+
+
+_OPTIONAL_ENV = (
+    "API_TOKEN", "LATITUDE", "LONGITUDE", "TUYA_DEVICE_ID", "TUYA_IP", "TUYA_LOCAL_KEY",
+    "TUYA_DP_MAP",
+)
+
+
+def _clear_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in _OPTIONAL_ENV:
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_settings_empty_optional_env_is_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_env(monkeypatch)
+    monkeypatch.setenv("API_TOKEN", "t")
+    for name in ("LATITUDE", "LONGITUDE", "TUYA_DEVICE_ID", "TUYA_IP", "TUYA_LOCAL_KEY"):
+        monkeypatch.setenv(name, "")
+    s = Settings(_env_file=None)
+    assert s.latitude is None and s.longitude is None
+    assert s.tuya_device_id is None and s.tuya_ip is None and s.tuya_local_key is None
+
+
+def test_settings_whitespace_optional_is_none(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_env(monkeypatch)
+    monkeypatch.setenv("API_TOKEN", "t")
+    monkeypatch.setenv("LATITUDE", "  ")
+    monkeypatch.setenv("TUYA_IP", " ")
+    s = Settings(_env_file=None)
+    assert s.latitude is None and s.tuya_ip is None
+
+
+def test_settings_empty_tuya_dp_map_uses_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_env(monkeypatch)
+    monkeypatch.setenv("API_TOKEN", "t")
+    monkeypatch.setenv("TUYA_DP_MAP", "")
+    s = Settings(_env_file=None)
+    assert s.tuya_dp_map.setpoint == 2
+
+
+def test_settings_valid_optional_values_parse(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_env(monkeypatch)
+    monkeypatch.setenv("API_TOKEN", "t")
+    monkeypatch.setenv("LATITUDE", "45.46")
+    monkeypatch.setenv("LONGITUDE", "9.19")
+    monkeypatch.setenv("TUYA_IP", "192.168.1.9")
+    s = Settings(_env_file=None)
+    assert s.latitude == 45.46 and s.longitude == 9.19 and s.tuya_ip == "192.168.1.9"
+
+
+def test_settings_empty_api_token_still_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    _clear_env(monkeypatch)
+    monkeypatch.setenv("API_TOKEN", "")
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_env_example_loads_verbatim(monkeypatch: pytest.MonkeyPatch) -> None:
+    from pathlib import Path
+
+    _clear_env(monkeypatch)
+    example = Path(__file__).resolve().parent.parent / ".env.example"
+    s = Settings(_env_file=example)
+    assert s.api_token == "change-me"
+    assert s.latitude is None and s.longitude is None
+    assert s.tuya_device_id is None and s.tuya_ip is None and s.tuya_local_key is None
+    assert s.tuya_dp_map.setpoint == 2

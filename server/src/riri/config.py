@@ -30,7 +30,11 @@ class TuyaDpMap(BaseModel):
 class Settings(BaseSettings):
     """All server settings; field names map to upper-case env vars."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+    # env_ignore_empty: `KEY=` (empty) is treated as unset everywhere, so .env.example can be
+    # copied verbatim; a required field (api_token) left empty is then reported as missing.
+    model_config = SettingsConfigDict(
+        env_file=".env", extra="ignore", case_sensitive=False, env_ignore_empty=True
+    )
 
     device: Literal["simulator", "tuya"] = "simulator"
     sim_speed: float = 1.0
@@ -66,6 +70,16 @@ class Settings(BaseSettings):
     away_temp: float = 17.0
     exit_radius_m: int = 5000
     enter_radius_m: int = 1000
+
+    @field_validator(
+        "latitude", "longitude", "tuya_device_id", "tuya_ip", "tuya_local_key", mode="before"
+    )
+    @classmethod
+    def _blank_to_none(cls, value: object) -> object:
+        """Whitespace-only values (not caught by env_ignore_empty) mean unset."""
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
     @field_validator("api_token")
     @classmethod

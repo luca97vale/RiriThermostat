@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Riri</string>
+    <string name="app_name">RiriThermostat</string>
 
     <string name="nav_home">Casa</string>
     <string name="nav_schedule">Programma</string>
@@ -179,6 +179,6 @@
     <string name="geofence_own_state">Il tuo ultimo stato segnalato</string>
     <string name="geofence_own_state_none">Nessuna segnalazione per il tuo nome.</string>
     <string name="geofence_rationale_title">Posizione in background</string>
-    <string name="geofence_rationale_text">Per sapere quando esci e rientri, anche con l\'app chiusa, Riri ha bisogno di accedere alla posizione sempre. La posizione resta sul telefono: al server arriva solo l\'evento di uscita o rientro. Nella schermata successiva scegli \"Consenti sempre\".</string>
+    <string name="geofence_rationale_text">Per sapere quando esci e rientri, anche con l\'app chiusa, RiriThermostat ha bisogno di accedere alla posizione sempre. La posizione resta sul telefono: al server arriva solo l\'evento di uscita o rientro. Nella schermata successiva scegli \"Consenti sempre\".</string>
     <string name="geofence_rationale_continue">Continua</string>
 </resources>
